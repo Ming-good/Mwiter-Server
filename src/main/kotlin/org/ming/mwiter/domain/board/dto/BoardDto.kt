@@ -1,0 +1,10 @@
+package org.ming.mwiter.domain.board.dto
+
+interface BoardDto{
+    val title: String
+    val description: String
+    val originallink: String
+    val thumbnaillink: String
+    val publishDt: String
+    val hashTags: String
+}

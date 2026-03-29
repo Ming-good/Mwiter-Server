@@ -1,0 +1,64 @@
+spring.application.name: mwiter
+spring:
+  messages:
+    basename: messages/messages
+    encoding: UTF-8
+    cache-duration: 60s
+    use-code-as-default-message: true
+  data:
+    redis:
+      host: localhost
+      port: 6379
+    couchbase:
+      auto-index:
+  datasource:
+#      url: jdbc:postgresql://localhost:5432/postgres
+    url: jdbc:postgresql://localhost:5432/test_service
+    username: test
+    password: 1897
+    driver-class-name: org.postgresql.Driver
+  sql:
+    init:
+      mode: never
+      schema-locations: classpath:org/springframework/batch/core/schema-postgresql.sql
+  batch:
+    job:
+      enabled: false
+  jpa:
+    hibernate:
+      ddl-auto: update
+    defer-datasource-initialization: true
+    properties:
+      hibernate:
+        use_sql_comments: false
+        order_inserts:
+        jdbc:
+          batch_size: 50
+        order_updates:
+logging:
+  level:
+    org.elasticsearch.client: TRACE
+    org.hibernate.SQL: DEBUG
+    org.hibernate.orm.jdbc.bind: INFO
+naver:
+  id: ${NAVER_API_ID}
+  secret: ${NAVER_API_SECRET}
+google:
+  gemini:
+    key: ${GOOGLE_API_KEY}
+
+
+
+  #  cloud:
+  #    aws:
+  #      s3:
+  #        endpoint: http://127.0.0.1:4566
+  #      region:
+  #        static: ap-northeast-2
+  #      credentials:
+  #        access-key: test
+  #        secret-key: test
+  #      stack:
+  #        auto: false
+  #  elasticsearch:
+  #    uris: http://localhost:9200
