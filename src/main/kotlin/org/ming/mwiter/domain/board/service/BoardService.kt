@@ -20,52 +20,42 @@ class BoardService(
     private val log = log()
 
     fun selectBoardList():List<BoardRes.MainViewNews> {
-        val size = redisTemplate.opsForList().size("user:contents:2")
-            .takeIf { it == null && it == 0L }
-            .let {
+        val size = redisTemplate.opsForList().size("user:contents:2")?: 0L
 
-            }
-
-//        if (size > 0) {
-//
-//        }
+        if (size > 0L) {
+            val range = redisTemplate.opsForList().range("user:contents:2", 0, size - 1)
+            requireNotNull(range)
+            return fetchSortedBoardList(range)
+        }
 
         val userEntity = userService.selectUserInfo(2)
-        return boardRepository.findUserContents(userEntity?.preferenceVector.toString())
-            .map {content ->
-            BoardRes.MainViewNews(
-                title = content.title,
-                description = content.description,
-                originallink = content.originallink,
-                thumbnaillink = content.thumbnaillink,
-                publishDt = content.publishDt,
-                hashTags = content.hashTags.split(",")
-                    .map { it.trim() }
-                    .filter { it.isNotBlank() }
-            )
-        }
+        val boardList = boardRepository.findUserContents(userEntity?.preferenceVector.toString())
+
+        val boardIds = boardList.map { "${it.boardNo}"}
+        redisTemplate.opsForList().rightPushAll("user:contents:2",boardIds)
+
+        return boardList.map {BoardRes.MainViewNews.from(it)}
     }
 
     fun selectSearchBoardList(boardSearch: BaordReq.SearchBoard):List<BoardRes.MainViewNews> {
-        val keywords = KomoranUtil.extractKeywords(boardSearch.keyword)
-            .map {"%${it}%"}
-
+        val keywords = KomoranUtil.extractKeywords(boardSearch.keyword).map {"%${it}%"}
         val searchKeywords = keywordService.selectSearchKeywords(keywords.toTypedArray())
 
         return boardRepository.findUserContents(searchKeywords)
-            .map { content ->
-                BoardRes.MainViewNews(
-                    title = content.title,
-                    description = content.description,
-                    originallink = content.originallink,
-                    thumbnaillink = content.thumbnaillink,
-                    publishDt = content.publishDt,
-                    hashTags = content.hashTags.split(",")
-                        .map { it.trim() }
-                        .filter { it.isNotBlank() }
-                )
-            }
-            .takeIf { it.isNullOrEmpty() }
+            .map {BoardRes.MainViewNews.from(it)}
+            .takeIf { it.isNotEmpty() }
             ?:emptyList()
+    }
+
+    private fun fetchSortedBoardList(cacheIds:List<String>): List<BoardRes.MainViewNews> {
+        val boardIds = cacheIds.mapNotNull { it.toLongOrNull() }
+        if (boardIds.isEmpty()) return emptyList()
+
+        val boardList = boardRepository.findByBoardNoIn(boardIds)
+        val boardMap = boardList.associateBy{ it.boardNo }
+
+        return boardIds.mapNotNull {boardMap[it]}
+                    .map {BoardRes.MainViewNews.from(it)}
+
     }
 }

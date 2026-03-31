@@ -18,34 +18,23 @@ interface BoardRepository: JpaRepository<BoardEntity, Long> {
     ): Long
 
     @Query("""
-        SELECT 
-            title,
-            description,
-            originallink,
-            thumbnaillink,
-            hash_tags AS hashTags,
-            reg_dt as publishDt
-        FROM board_tb 
-        WHERE board_vector <=> cast(:vector as vector) < :threshold
-        ORDER BY board_vector <=> cast(:vector as vector) ASC
-        LIMIT 50
+            SELECT 
+                board_no AS boardNo,
+                title,
+                description,
+                originallink,
+                thumbnaillink,
+                hash_tags AS hashTags,
+                reg_dt AS regDt
+            FROM board_tb 
+            WHERE board_vector <=> cast(:vector as vector) < :threshold
+            ORDER BY board_vector <=> cast(:vector as vector) ASC
+            LIMIT 50
     """, nativeQuery = true)
     fun findUserContents(
         @Param("vector") vector: String,
         @Param("threshold") threshold: Double = 0.3
     ) : List<BoardDto>
 
-    @Query("""
-        SELECT 
-            board_no,
-            row_number() OVER () as ranking
-        FROM board_tb 
-        WHERE board_vector <=> cast(:vector as vector) < :threshold
-        ORDER BY board_vector <=> cast(:vector as vector) ASC
-        LIMIT 300
-    """, nativeQuery = true)
-    fun findBoardIdListByBoardVector(
-        @Param("vector") vector: String,
-        @Param("threshold") threshold: Double = 0.3
-    ) : List<String>
+    fun findByBoardNoIn(ids:List<Long>) : List<BoardDto>
 }

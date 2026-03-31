@@ -1,9 +1,9 @@
 package org.ming.mwiter.domain.tag.repository
 
 import io.lettuce.core.dynamic.annotation.Param
-import org.ming.mwiter.api.common.util.DateUtil
-import org.ming.mwiter.domain.tag.entity.KeywordEntity
+import org.ming.mwiter.api.common.util.today
 import org.ming.mwiter.domain.tag.dto.HashTagDto
+import org.ming.mwiter.domain.tag.entity.KeywordEntity
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 
@@ -49,7 +49,7 @@ interface KeywordRepository: JpaRepository<KeywordEntity, Long> {
     )
     fun findByDailyKeyword(
         @Param("tagNoList") tagNoList: List<Long>,
-        @Param("regDt") regDt: String = DateUtil.today()
+        @Param("regDt") regDt: String = "${today() minus 3}"
     ): String
 
 
