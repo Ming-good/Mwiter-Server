@@ -8,6 +8,10 @@ import org.ming.mwiter.api.common.util.ai.gemini.dto.GeminiEmbeddingResponse
 import org.ming.mwiter.api.common.util.log
 import org.springframework.stereotype.Component
 import org.springframework.web.reactive.function.client.WebClient
+import org.springframework.web.reactive.function.client.WebClientResponseException
+import reactor.core.publisher.Mono
+import reactor.util.retry.Retry
+import java.time.Duration
 
 @Component
 class GeminiEmbedApi(
@@ -38,7 +42,16 @@ class GeminiEmbedApi(
                 }
                 .bodyValue(requestBody)
                 .retrieve()
+                .onStatus({it.is5xxServerError}) {res ->
+                    log.error("[ERROR][GeminiEmbedApi] 임베딩 생성 프로세스 중 오류 발생 ${res.statusCode()}")
+                    Mono.error(RuntimeException("임베딩 생성 프로세스 중 오류 발생: ${res.statusCode()}"))
+                }
                 .bodyToMono(GeminiEmbeddingResponse::class.java)
+                .retryWhen(
+                    Retry.backoff(2, Duration.ofSeconds(2))
+                        .filter { it is WebClientResponseException.ServiceUnavailable || it.message?.contains("503") == true}
+                        .doBeforeRetry { log.info("Gemini 임베딩 503 감지, 재시도") }
+                )
                 .awaitSingleOrNull()
 
             return res?.embedding?.values ?: throw RuntimeException("임베딩 생성 실패")
