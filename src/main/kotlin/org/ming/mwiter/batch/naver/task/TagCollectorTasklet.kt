@@ -15,6 +15,7 @@ import org.ming.mwiter.api.common.util.ai.ProptCont
 import org.ming.mwiter.api.common.util.ai.gemini.GeminiEmbedApi
 import org.ming.mwiter.api.common.util.ai.gemini.GeminidApi
 import org.ming.mwiter.api.common.util.log
+import org.ming.mwiter.api.common.util.today
 import org.ming.mwiter.batch.repository.dao.KeywordJdbcTemplate
 import org.ming.mwiter.batch.repository.dao.TagJdbcTemplate
 import org.ming.mwiter.batch.repository.dto.KeywordDto
@@ -88,7 +89,7 @@ class TagCollectorTasklet(
                             keyword = keyword,
                             keywordVector = keywordVector,
                             tagNo = tagMap[keywordDto.tag]?.tagNo,
-                            regDt = DateUtil.todayDtTm()
+                            regDt = today().todayDtTm()
                         )
                     }
                 }

@@ -1,6 +1,6 @@
 package org.ming.mwiter.api.common.util.ai
 
-import org.ming.mwiter.api.common.util.DateUtil
+import org.ming.mwiter.api.common.util.today
 
 enum class ProptCont(
     private val model: String,
@@ -18,13 +18,13 @@ enum class ProptCont(
         generator = { content ->
             """
                 ### Role: 실시간 뉴스 큐레이터
-                ### Task: Google Search를 통해 오늘(${DateUtil.today()})의 대한민국 및 글로벌 핵심 이슈를 분석하고 카테고리별 키워드 추출
+                ### Task: Google Search를 통해 오늘(${today()})의 대한민국 및 글로벌 핵심 이슈를 분석하고 카테고리별 키워드 추출
                 
                 ### 태그 리스트:
                 [${content}]
                 
                 ### 지시 사항 (Search Instructions):
-                1. 반드시 Google Search를 사용하여 오늘(${DateUtil.today()}) 발행된 최신 뉴스 기사들을 검색할 것.
+                1. 반드시 Google Search를 사용하여 오늘(${today()}) 발행된 최신 뉴스 기사들을 검색할 것.
                 2. 한국의 주요 일간지, 테크 전문지, 경제지의 헤드라인을 우선적으로 참고할 것.
                 3. 모델 내부의 학습 데이터(과거 지식)는 완전히 무시하고, 오직 실시간 검색 결과에만 기반하여 답변할 것.
                 4. 경제의 경우 글로벌 이슈를 2가지를 꼭 포함할 것. 

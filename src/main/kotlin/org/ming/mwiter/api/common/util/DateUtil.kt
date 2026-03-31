@@ -5,9 +5,8 @@ import java.time.LocalDateTime
 import java.time.OffsetDateTime
 import java.time.format.DateTimeFormatter
 
-object DateUtil {
-    private val log = log()
-
+@JvmInline
+value class DateUtil(val date: LocalDate= LocalDate.now()) {
     fun toMilli(pubDate: String?, formatter: DateTimeFormatter): Long {
         if (pubDate.isNullOrBlank()) return 0L
 
@@ -15,7 +14,6 @@ object DateUtil {
             val dateTime = OffsetDateTime.parse(pubDate, formatter)
             dateTime.toInstant().toEpochMilli()
         } catch (e: Exception) {
-            log.error("날짜 파싱 실패: $pubDate | 에러: ${e.message}")
             0L
         }
     }
@@ -27,11 +25,14 @@ object DateUtil {
             val dateTime = OffsetDateTime.parse(pubDate, formatter)
             dateTime.format(DateTimeFormatter.ofPattern("yyyyMMddHH24mmss"))
         } catch (e: Exception) {
-            log.error("날짜 파싱 실패: $pubDate | 에러: ${e.message}")
             ""
         }
     }
 
-    fun today():String = LocalDate.now().format(DateTimeFormatter.ofPattern("yyyyMMdd"))
+    infix fun minus(days:Long): DateUtil = DateUtil(date.minusDays(days))
+    infix fun plus(days:Long):DateUtil = DateUtil(date.plusDays(days))
+    override fun toString() :String = date.format(DateTimeFormatter.ofPattern("yyyyMMdd"))
     fun todayDtTm():String = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMddHH24mmss"))
 }
+
+fun today() = DateUtil()
