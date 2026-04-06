@@ -1,6 +1,7 @@
 package org.ming.mwiter.domain.board.service
 
 import org.ming.mwiter.api.common.util.KomoranUtil
+import org.ming.mwiter.api.common.util.executeTransaction
 import org.ming.mwiter.api.common.util.log
 import org.ming.mwiter.domain.board.dto.BaordReq
 import org.ming.mwiter.domain.board.dto.BoardRes
@@ -9,6 +10,7 @@ import org.ming.mwiter.domain.tag.service.KeywordService
 import org.ming.mwiter.domain.user.service.UserService
 import org.springframework.data.redis.core.StringRedisTemplate
 import org.springframework.stereotype.Service
+import java.util.concurrent.TimeUnit
 
 @Service
 class BoardService(
@@ -29,11 +31,15 @@ class BoardService(
         }
 
         val userEntity = userService.selectUserInfo(2)
-        val boardList = boardRepository.findUserContents(userEntity?.preferenceVector.toString())
+        val boardList = boardRepository.findUserContents(vector = userEntity?.preferenceVector.toString())
 
         val boardIds = boardList.map { "${it.boardNo}"}
-        redisTemplate.opsForList().rightPushAll("user:contents:2",boardIds)
 
+        redisTemplate.executeTransaction<List<Any>>( { ops ->
+            val boundListOps = ops.boundListOps("user:contents:2")
+            boundListOps.rightPushAll(*boardIds.toTypedArray())
+            boundListOps.expire(1, TimeUnit.MINUTES)
+        })
         return boardList.map {BoardRes.MainViewNews.from(it)}
     }
 
@@ -41,7 +47,7 @@ class BoardService(
         val keywords = KomoranUtil.extractKeywords(boardSearch.keyword).map {"%${it}%"}
         val searchKeywords = keywordService.selectSearchKeywords(keywords.toTypedArray())
 
-        return boardRepository.findUserContents(searchKeywords)
+        return boardRepository.findUserContents(vector = searchKeywords)
             .map {BoardRes.MainViewNews.from(it)}
             .takeIf { it.isNotEmpty() }
             ?:emptyList()

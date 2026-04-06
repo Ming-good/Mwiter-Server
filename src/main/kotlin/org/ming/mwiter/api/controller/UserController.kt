@@ -26,4 +26,9 @@ class UserController(
         return ResponseEntity.status(HttpStatus.CREATED)
             .body(CommonResDto.of(ResultCode.SUCCESS, null))
     }
+
+    @PostMapping("login/google")
+    fun authGoogleUser() {
+
+    }
 }

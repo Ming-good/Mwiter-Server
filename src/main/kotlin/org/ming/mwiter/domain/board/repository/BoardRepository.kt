@@ -18,6 +18,8 @@ interface BoardRepository: JpaRepository<BoardEntity, Long> {
     ): Long
 
     @Query("""
+        SELECT *
+        FROM (
             SELECT 
                 board_no AS boardNo,
                 title,
@@ -26,12 +28,18 @@ interface BoardRepository: JpaRepository<BoardEntity, Long> {
                 thumbnaillink,
                 hash_tags AS hashTags,
                 reg_dt AS regDt
-            FROM board_tb 
+            FROM board_tb
             WHERE board_vector <=> cast(:vector as vector) < :threshold
             ORDER BY board_vector <=> cast(:vector as vector) ASC
             LIMIT 50
+        ) as b
+        LEFT JOIN user_like_tb l
+        ON b.board_no = l.board_no
+        AND l.user_no = :userNo
+        ORDER BY regDt DESC
     """, nativeQuery = true)
     fun findUserContents(
+        @Param("userNo") userNo:Long = 2,
         @Param("vector") vector: String,
         @Param("threshold") threshold: Double = 0.3
     ) : List<BoardDto>

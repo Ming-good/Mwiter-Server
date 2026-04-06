@@ -1,5 +1,19 @@
 spring.application.name: mwiter
 spring:
+  main:
+    web-application-type: servlet
+  security:
+    oauth2:
+      client:
+        registration:
+          google:
+            client-name: Mwtier
+            client-id: ${GOOGLE_CLIENT_ID}
+            client-secret: ${GOOGLE_SECRET}
+            authorization-grant-type: authorization_code
+            redirect-uri: http://localhost:8080/login/oauth2/code/google
+            scope:
+              - email
   messages:
     basename: messages/messages
     encoding: UTF-8
@@ -12,18 +26,11 @@ spring:
     couchbase:
       auto-index:
   datasource:
-#      url: jdbc:postgresql://localhost:5432/postgres
+    #      url: jdbc:postgresql://localhost:5432/postgres
     url: jdbc:postgresql://localhost:5432/test_service
     username: test
     password: 1897
     driver-class-name: org.postgresql.Driver
-  sql:
-    init:
-      mode: never
-      schema-locations: classpath:org/springframework/batch/core/schema-postgresql.sql
-  batch:
-    job:
-      enabled: false
   jpa:
     hibernate:
       ddl-auto: update
@@ -35,11 +42,15 @@ spring:
         jdbc:
           batch_size: 50
         order_updates:
+  sql:
+    init:
+      mode: never
+      schema-locations: classpath:org/springframework/batch/core/schema-postgresql.sql
+  batch:
+    job:
+      enabled: false
 logging:
-  level:
-    org.elasticsearch.client: TRACE
-    org.hibernate.SQL: DEBUG
-    org.hibernate.orm.jdbc.bind: INFO
+  config: classpath:logback-spring.xml
 naver:
   id: ${NAVER_API_ID}
   secret: ${NAVER_API_SECRET}
