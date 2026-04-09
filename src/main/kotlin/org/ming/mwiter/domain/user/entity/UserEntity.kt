@@ -13,7 +13,8 @@ import org.hibernate.annotations.ColumnTransformer
 @Table(name = "user_tb")
 class UserEntity (
     val userId:String,
-    val name:String,
+    var email:String,
+    var name:String,
     val password:String?=null,
     val jwtVer:Int?=null,
     val regDt:String?=null,
@@ -27,5 +28,8 @@ class UserEntity (
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     val userNo:Long? = null
 
-
+    fun updateUserInfo(email:String, name:String) {
+        this.email = email
+        this.name = name
+    }
 }

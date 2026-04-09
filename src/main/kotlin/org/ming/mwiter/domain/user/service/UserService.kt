@@ -4,6 +4,7 @@ import com.pgvector.PGvector
 import jakarta.transaction.Transactional
 import org.ming.mwiter.api.common.util.log
 import org.ming.mwiter.domain.tag.service.KeywordService
+import org.ming.mwiter.domain.user.dto.UserDto
 import org.ming.mwiter.domain.user.dto.UserReq
 import org.ming.mwiter.domain.user.entity.UserEntity
 import org.ming.mwiter.domain.user.repository.UserRepository
@@ -19,21 +20,24 @@ class UserService(
 
     @Transactional
     fun createUserTag(createUserTagDto: UserReq.CreateUserTags) {
-        var userEntity = userRepository.findByIdOrNull(2)
-
-        if (userEntity == null) {
-            userEntity = UserEntity(
-                name="이민규",
-                userId="read1516"
-            )
-
-            userRepository.save(userEntity)
-        }
-
+        var userEntity = userRepository.findByIdOrNull(createUserTagDto.userNo)
 
         val dailyKeywordVector = keywordService.selectDailyKeywordVector(createUserTagDto.tagNoList)
-        userEntity.preferenceVector = dailyKeywordVector.let(::PGvector)
+        userEntity?.preferenceVector = dailyKeywordVector.let(::PGvector)
     }
 
     fun selectUserInfo(userNo:Long): UserEntity? = userRepository.findByIdOrNull(userNo)
+
+    @Transactional
+    fun userOAuthJoin(userId:String, name:String, email:String): UserDto {
+        val user = userRepository.findByUserId(userId)
+            ?.apply {
+                this.updateUserInfo(email, name)
+            }
+            ?:userRepository.save(UserEntity(userId=userId,name=name, email=email))
+
+
+
+        return UserDto(userId=user.userId, name=name, email=email);
+    }
 }

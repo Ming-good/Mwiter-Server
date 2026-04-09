@@ -31,7 +31,7 @@ class SecurityConfig(
                 }
             }
             .authorizeHttpRequests {
-                it.requestMatchers("/")
+                it.requestMatchers("/", "/api/v1/tag/test*")
                     .permitAll()
                     .anyRequest()
                     .authenticated()

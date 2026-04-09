@@ -1,10 +1,11 @@
 package org.ming.mwiter.domain.oauth.dto
 
+import org.ming.mwiter.domain.user.dto.UserDto
 import org.springframework.security.core.GrantedAuthority
 import org.springframework.security.oauth2.core.user.OAuth2User
 
 class CustomOAuth2User(
-    val userDto: AuthUserDto
+    val userDto: UserDto
 ): OAuth2User {
     override fun getAttributes(): Map<String?, Any?>? {
         TODO("Not yet implemented")
