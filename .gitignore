@@ -1,9 +1,18 @@
 HELP.md
 .gradle
+gradlew
 build/
-!gradle/wrapper/gradle-wrapper.jar
+
+gradle/wrapper/*
+postgres_data
+
+### DOCKER ###
+docker-compose.yml
+Dockerfile
+
+**/src/main/resources/data.sql
 !**/src/main/**/build/
-!**/src/test/**/build/
+**/src/test
 
 ### STS ###
 .apt_generated

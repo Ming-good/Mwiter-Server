@@ -1,9 +1,11 @@
 package org.ming.mwiter.config
 
+import org.ming.mwiter.api.common.util.oauth.CustomSuccessHandler
+import org.ming.mwiter.api.common.util.oauth.JWTUtil
 import org.ming.mwiter.domain.oauth.service.CustomOAuth2UserService
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
-import org.springframework.security.config.Customizer
+import org.springframework.context.annotation.Primary
 import org.springframework.security.config.annotation.web.builders.HttpSecurity
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity
 import org.springframework.security.config.http.SessionCreationPolicy
@@ -17,7 +19,9 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource
 @Configuration
 @EnableWebSecurity
 class SecurityConfig(
-    private val customerUserService: CustomOAuth2UserService
+    private val customerUserService: CustomOAuth2UserService,
+    private val customerSuccessHandler: CustomSuccessHandler,
+    private val jwtUtil: JWTUtil
 ) {
     @Bean
     fun filtetChain(http: HttpSecurity): SecurityFilterChain{
@@ -28,7 +32,7 @@ class SecurityConfig(
             .oauth2Login{
                 it.userInfoEndpoint{
                     it.userService(customerUserService)
-                }
+                }.successHandler(customerSuccessHandler)
             }
             .authorizeHttpRequests {
                 it.requestMatchers("/", "/api/v1/tag/test*")
@@ -51,13 +55,5 @@ class SecurityConfig(
         val registry = UrlBasedCorsConfigurationSource()
         registry.registerCorsConfiguration("/**", conf)
         return registry
-    }
-
-    @Bean
-    fun successHandler(): AuthenticationSuccessHandler {
-        val handler = SimpleUrlAuthenticationSuccessHandler()
-        val targetUri ="http://localhost:3000?login_success=true"
-        handler.setDefaultTargetUrl(targetUri)
-        return handler
     }
 }

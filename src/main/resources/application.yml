@@ -58,6 +58,8 @@ google:
   gemini:
     key: ${GOOGLE_API_KEY}
 
+jwt:
+  secret: vmfhaltmskdlstkfkdgodyroqkfwkdbalroqkfwkdbalaaaaaaaaaaaaaaaabbbbb
 
 
   #  cloud:

@@ -1,5 +1,6 @@
 package org.ming.mwiter.domain.oauth.service
 
+import org.ming.mwiter.api.common.util.EncrytUtil
 import org.ming.mwiter.api.common.util.log
 import org.ming.mwiter.domain.oauth.dto.CustomOAuth2User
 import org.ming.mwiter.domain.oauth.dto.GoodleResDto
@@ -20,8 +21,7 @@ class CustomOAuth2UserService(
 
 //        val registrationId = userReq.clientRegistration.registrationId
         var oauthRes = GoodleResDto(oauth2User.attributes)
-
-        var userId = "${oauthRes.getProvider()} ${oauthRes.getProviderId()}"
+        var userId = EncrytUtil.sha256("${oauthRes.getProvider()}:${oauthRes.getProviderId()}")
         var name = oauthRes.getName()
         var email = oauthRes.getEmail()
         val user = userService.userOAuthJoin(userId, name, email)
