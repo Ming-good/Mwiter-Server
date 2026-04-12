@@ -21,17 +21,19 @@ class CustomSuccessHandler(
 
         val userId = principal.getUserId()
         val email = principal.getEmail()
+        val name = principal.name
 
-        val token = jwtUtil.createJwt(userId = userId, email = email)
+        val token = jwtUtil.createJwt(userId = userId, email = email, name=name)
         response?.addCookie(createCookie("Authorization", token))
+        response?.addCookie(createCookie("isLogin", jwtUtil.getUserId(token), isHttpOnly = false))
         response?.sendRedirect("http://localhost:3000?login_success=true")
     }
 
-    private fun createCookie(key:String,value:String): Cookie {
+    private fun createCookie(key:String,value:String, isHttpOnly: Boolean = true): Cookie {
         val cookie = Cookie(key, value)
         cookie.maxAge = 60 * 10
         cookie.path="/"
-        cookie.isHttpOnly = true
+        cookie.isHttpOnly = isHttpOnly
         return cookie
     }
 }

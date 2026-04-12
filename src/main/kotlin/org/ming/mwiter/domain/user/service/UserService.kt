@@ -26,7 +26,8 @@ class UserService(
         userEntity?.preferenceVector = dailyKeywordVector.let(::PGvector)
     }
 
-    fun selectUserInfo(userNo:Long): UserEntity? = userRepository.findByIdOrNull(userNo)
+    fun selectUserInfoByUserNo(userNo:Long): UserEntity? = userRepository.findByIdOrNull(userNo)
+    fun selectUserInfoByUserId(userId:String): UserEntity? = userRepository.findByUserId(userId)
 
     @Transactional
     fun userOAuthJoin(userId:String, name:String, email:String): UserDto {
@@ -36,8 +37,7 @@ class UserService(
             }
             ?:userRepository.save(UserEntity(userId=userId,name=name, email=email))
 
-
-
         return UserDto(userId=user.userId, name=name, email=email);
     }
+
 }

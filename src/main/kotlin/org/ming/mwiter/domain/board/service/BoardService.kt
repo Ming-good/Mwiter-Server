@@ -30,7 +30,7 @@ class BoardService(
             return fetchSortedBoardList(range)
         }
 
-        val userEntity = userService.selectUserInfo(2)
+        val userEntity = userService.selectUserInfoByUserNo(2)
         val boardList = boardRepository.findUserContents(vector = userEntity?.preferenceVector.toString())
 
         val boardIds = boardList.map { "${it.boardNo}"}

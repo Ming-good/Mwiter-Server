@@ -22,7 +22,7 @@ class CustomOAuth2User(
         return collection
     }
 
-    override fun getName(): String? = userDto.name
+    override fun getName(): String = userDto.name
 
     fun getUserId():String = userDto.userId
 

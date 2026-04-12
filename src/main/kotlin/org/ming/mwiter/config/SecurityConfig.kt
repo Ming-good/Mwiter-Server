@@ -1,5 +1,6 @@
 package org.ming.mwiter.config
 
+import org.ming.mwiter.api.common.filter.JWTFilter
 import org.ming.mwiter.api.common.util.oauth.CustomSuccessHandler
 import org.ming.mwiter.api.common.util.oauth.JWTUtil
 import org.ming.mwiter.domain.oauth.service.CustomOAuth2UserService
@@ -12,6 +13,7 @@ import org.springframework.security.config.http.SessionCreationPolicy
 import org.springframework.security.web.SecurityFilterChain
 import org.springframework.security.web.authentication.AuthenticationSuccessHandler
 import org.springframework.security.web.authentication.SimpleUrlAuthenticationSuccessHandler
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter
 import org.springframework.web.cors.CorsConfiguration
 import org.springframework.web.cors.CorsConfigurationSource
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource
@@ -29,6 +31,7 @@ class SecurityConfig(
             .csrf{it.disable()}
             .formLogin { it.disable() }
             .httpBasic { it.disable() }
+            .addFilterBefore(JWTFilter(jwtUtil), UsernamePasswordAuthenticationFilter::class.java)
             .oauth2Login{
                 it.userInfoEndpoint{
                     it.userService(customerUserService)
